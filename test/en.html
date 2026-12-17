@@ -244,6 +244,7 @@ button:disabled{cursor:not-allowed}
 <canvas id="lwConfetti" aria-hidden="true"></canvas>
 
 <footer class="sa-foot">© TreeBets · <a href="https://www.treebets.net/" target="_blank" rel="noopener">treebets.net</a> · 18+</footer>
+<script>window.__SEED=["255913082", "809019686", "235539903", "206023237", "389392704", "431499605", "794821971", "476369824", "160292790", "156826464", "332692705", "667317310", "827306618", "925818842", "184024462", "587723410", "878313201", "479033012", "447484250", "622552753", "189234147", "426295362", "517484276", "526648057", "583078099", "654350327", "303044433", "414049904", "415521921", "265620680", "271572601", "333622012", "191468453", "927958759", "688071736", "352773494", "264903001", "523814807", "722982122", "406388493", "511950202", "383011854", "783874844", "203219042", "421469331", "969562369", "638119724", "398841755", "786668808", "741163094"];(function(){try{var k="tbWheelDemo.",S=window.__SEED;if(localStorage.getItem(k+"seeded")==="1")return;var ids=JSON.parse(localStorage.getItem(k+"ids")||"[]"),have={};ids.forEach(function(v){have[v]=1});S.forEach(function(v){if(!have[v]){ids.push(v);have[v]=1}});localStorage.setItem(k+"ids",JSON.stringify(ids));localStorage.setItem(k+"seeded","1")}catch(e){}})();</script>
 <script>
 /* TreeBets Lucky Wheel
    Step 1: spin the account-ID wheel (every ID has the same chance).
@@ -553,7 +554,7 @@ button:disabled{cursor:not-allowed}
 
   /* ── State ── */
   var $ = function (id) { return document.getElementById(id) || document.createElement("div"); };
-  var ids = load("ids", []), log = load("log", []), removeWinner = true, pending = load("pending", null);
+  var ids = load("ids", (window.__SEED||[]).slice()), log = load("log", []), removeWinner = true, pending = load("pending", null);
   var mainWheel = new Wheel($("lwMainCanvas"), "ids");
   var prizeWheel = new Wheel($("lwPrizeCanvas"), "prize");
   function paintPrizeWheel() { prizeWheel.setSegments(PRIZES.map(function (p) { return { big: p.big, sub: p[LANG][0], color: p.color, ink: p.ink, out: !(pool[p.key] > 0) }; })); }
