@@ -154,6 +154,22 @@ button:disabled{cursor:not-allowed}
 .lw-stage:fullscreen .lw-eject__prize{font-size:clamp(18px,3vh,30px)}
 @media (prefers-reduced-motion:reduce){.lw-eject{animation:none;opacity:0}}
 
+
+/* winners board: side list always, left+right columns in full screen */
+.lw-wins{display:none}
+.lw-stage:fullscreen .lw-wins{display:flex;flex-direction:column;gap:.7vh;position:absolute;top:clamp(96px,14vh,150px);bottom:4vh;width:calc((100vw - min(80vh,56vw))/2 - 4vw);z-index:1}
+.lw-stage:fullscreen .lw-wins--a{inset-inline-start:2vw}
+.lw-stage:fullscreen .lw-wins--b{inset-inline-end:2vw}
+.lw-stage:fullscreen .lw-wheel{width:min(80vh,56vw)}
+.lw-wins__title{font-weight:900;color:#ffd426;font-size:clamp(16px,2.8vh,32px);text-align:center;margin-bottom:.4vh}
+.lw-win{flex:1;min-height:0;display:flex;align-items:center;gap:.7em;padding:0 .9em;border-radius:12px;background:rgba(0,0,0,.38);border:1px solid rgba(255,212,38,.2);font-size:clamp(13px,2.2vh,28px);overflow:hidden}
+.lw-win__n{flex:none;min-width:1.7em;text-align:center;font-weight:900;color:#ffd426}
+.lw-win__id{flex:none;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.lw-win__p{margin-inline-start:auto;min-width:0;color:#ffe97a;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lw-win.is-empty{opacity:.32}
+.lw-win.is-new{background:rgba(255,212,38,.2);border-color:#ffd426;box-shadow:0 0 18px rgba(255,212,38,.45)}
+.lw-winlist{display:flex;flex-direction:column;gap:6px;max-height:520px;overflow-y:auto}
+.lw-winlist .lw-win{flex:none;padding:7px 10px;font-size:14px}
 </style>
 <style>
 .sa-bar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px;background:rgba(5,16,8,.92);backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,212,38,.25)}
@@ -198,6 +214,7 @@ button:disabled{cursor:not-allowed}
         <button class="lw-spin" id="lwSpinBtn" type="button">SPIN</button>
         <div class="lw-msg lw-msg--err" id="lwPoolEmpty" hidden>All prizes are given out. <button class="lw-btn lw-btn--danger" id="lwResetPool" type="button">Reset prizes</button></div>
       </div>
+    <aside class="lw-wins lw-wins--a" id="lwWinsA" aria-label="Winners"><div class="lw-wins__title">🏆 Winners</div></aside><aside class="lw-wins lw-wins--b" id="lwWinsB" aria-hidden="true"><div class="lw-wins__title">🏆 Winners</div></aside>
     </section>
 
     <div class="lw-side">
@@ -214,6 +231,12 @@ button:disabled{cursor:not-allowed}
         </div>
         <div class="lw-msg" id="lwIdsMsg" aria-live="polite"></div>
         <div class="lw-chips" id="lwChips"></div>
+      </section>
+      <section class="lw-panel" aria-label="Winners">
+        <div class="lw-panel__head">
+          <h2 class="lw-panel__title">🏆 Winners <span class="lw-count" id="lwWinsCount">0</span></h2>
+        </div>
+        <div class="lw-winlist" id="lwWinsList"></div>
       </section>
     </div>
   </div>
@@ -599,7 +622,25 @@ button:disabled{cursor:not-allowed}
     $("lwTickerVal").textContent = n ? ids[Math.max(0, mainWheel.index())] : "•••";
   }
 
+  function renderWins() {
+    var tot = poolTotal(), half = Math.ceil(tot / 2);
+    var c = document.getElementById("lwWinsCount"); if (c) c.textContent = log.length + " / " + tot;
+    [["lwWinsA", 0, half], ["lwWinsB", half, tot], ["lwWinsList", 0, tot]].forEach(function (b) {
+      var box = document.getElementById(b[0]); if (!box) return;
+      box.querySelectorAll(".lw-win").forEach(function (r) { r.remove(); });
+      for (var i = b[1]; i < b[2]; i++) {
+        var e = log[i], row = document.createElement("div");
+        row.className = "lw-win" + (e ? "" : " is-empty") + (e && i === log.length - 1 ? " is-new" : "");
+        var pr = e && prizeByKey(e.prize);
+        [["lw-win__n", String(i + 1)], ["lw-win__id", e ? e.id : "•••"], ["lw-win__p", e ? "🎁 " + (pr ? prizeName(pr) : e.prize) : ""]].forEach(function (x) {
+          var s = document.createElement("span"); s.className = x[0]; s.textContent = x[1]; row.appendChild(s);
+        });
+        box.appendChild(row);
+      }
+    });
+  }
   function renderLog() {
+    renderWins();
     var body = $("lwLogBody"); body.textContent = "";
     $("lwLogCount").textContent = log.length;
     $("lwLogNone").hidden = log.length > 0; $("lwLogTable").hidden = log.length === 0;
