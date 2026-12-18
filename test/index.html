@@ -609,7 +609,7 @@ background:radial-gradient(90% 70% at 50% 35%,#16421f 0%,#0a1c0c 55%,#040a05 100
   var ids = load("ids", (window.__SEED||[]).slice()), log = load("log", []), removeWinner = true, pending = load("pending", null);
   var mainWheel = new Wheel($("lwMainCanvas"), "ids");
   var prizeWheel = new Wheel($("lwPrizeCanvas"), "prize");
-  function paintPrizeWheel() { prizeWheel.setSegments(PRIZES.map(function (p) { return { big: p.big, sub: p[LANG][0], color: p.color, ink: p.ink, out: !(pool[p.key] > 0) }; })); }
+  function paintPrizeWheel() { prizeWheel.setSegments(PRIZES.map(function (p) { return { big: p.big, sub: p[LANG][0], color: p.color, ink: p.ink, out: false }; })); }
   paintPrizeWheel();
 
   function renderPool() {
